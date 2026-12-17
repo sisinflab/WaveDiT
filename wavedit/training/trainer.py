@@ -20,6 +20,11 @@ logger = get_logger(__name__)
 _AUTOCAST_DTYPES = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}
 
 
+def _plain_tensor(x):
+    """A MONAI MetaTensor as a plain torch.Tensor (shares storage); anything else unchanged."""
+    return x.as_tensor() if hasattr(x, "as_tensor") and type(x) is not torch.Tensor else x
+
+
 class Trainer:
     """Drives optimisation, validation, checkpointing and optional visualisation.
 
@@ -122,8 +127,10 @@ class Trainer:
                 dropped_batches += 1
                 continue
             images, conditions = batch
-            images = images.to(self.device)
-            conditions = {k: v.to(self.device) for k, v in conditions.items()}
+            # MONAI augmentations return MetaTensor; as a plain tensor the compiled HDiT leaf functions fuse
+            # (with a MetaTensor every op is a graph break and they run unfused).
+            images = _plain_tensor(images).to(self.device)
+            conditions = {k: _plain_tensor(v).to(self.device) for k, v in conditions.items()}
             batch_size = images.size(0)
 
             self.optimizer.zero_grad(set_to_none=True)
