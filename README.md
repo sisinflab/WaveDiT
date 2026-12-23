@@ -191,7 +191,7 @@ generation needs only the checkpoint and your sampling choices.
 # Specific condition sets (N samples each)
 # NOTE: global flags (--cfg-scale, --num-flow-steps, --sampler, --save-size, ...) go BEFORE the subcommand.
 PYTHONPATH=. python scripts/generate.py checkpoints/WaveDiT_CFM/best.pth out/ \
-    --cfg-scale 1.5 --num-flow-steps 10 --sampler heun --save-size 182 218 182 \
+    --cfg-scale 1.5 --save-size 182 218 182 \
     specific --conditions "age=45.0" "age=70.5" --num-samples 10
 
 # Linearly interpolate one condition (one sample per step)
@@ -204,10 +204,14 @@ Or use the launcher: `bash generate.sh checkpoints/WaveDiT_CFM/best.pth`.
 | Argument | Meaning |
 |---|---|
 | `--cfg-scale` | Classifier-free guidance scale (1.0 = none). |
-| `--num-flow-steps` | ODE integration steps (overrides the checkpoint default). |
-| `--sampler` | `heun` (2nd order) or `euler`. |
-| `--morpheus-scale` | Uncertainty-guidance scale (0 disables it). |
+| `--num-flow-steps` | `multistep`: network evaluations (default 13). `heun`, `euler`: uniform steps (default: the checkpoint value). |
+| `--sampler` | `multistep` (default: DPM-Solver++ 2M, one evaluation per step), `heun` or `euler`. |
+| `--morpheus-scale` | Uncertainty-guidance scale (0 disables it). Default: off with `multistep`, the checkpoint value otherwise. |
 | `--save-size` | Center-crop saved volumes to `D H W` (default: full model output). |
+
+The default sampler is `multistep` (DPM-Solver++ 2M on a log-SNR time grid). Ten uniform Heun steps jump over the
+high-noise times where global properties such as brain size and intensity are decided, so generated subjects look too
+similar. To reproduce earlier samples, use `--sampler heun --num-flow-steps 10`.
 
 ## Citation
 

@@ -82,7 +82,7 @@ def prepare_real_reference(model, val_loader, *, use_wandb=True):
 
 @torch.no_grad()
 def visualize_generation(model, real_recon=None, *,
-                         sampler="heun", cfg_scale=1.0, cfg_rescale=0.7, epoch=None, use_wandb=True,
+                         sampler="multistep", cfg_scale=1.0, cfg_rescale=0.7, epoch=None, use_wandb=True,
                          autocast_dtype=None):
     """Log one synthetic volume under a constant key, with PSNR/SSIM vs the cached reference.
 

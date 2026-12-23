@@ -39,7 +39,7 @@ train:
   resume_from: ./checkpoints/WaveDiT_CFM_Deep/last.pth
 
 sampling:
-  sampler: heun                      # heun | euler
+  sampler: multistep                 # multistep (13 evaluations) | heun | euler
 
 logging:
   wandb: true

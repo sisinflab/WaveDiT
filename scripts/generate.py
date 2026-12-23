@@ -44,9 +44,12 @@ def parse_args():
     # Shared sampling options.
     parser.add_argument("--cfg-scale", type=float, default=1.0)
     parser.add_argument("--cfg-rescale", type=float, default=0.7)
-    parser.add_argument("--num-flow-steps", type=int, default=None, help="Override the checkpoint's sampling steps.")
-    parser.add_argument("--sampler", type=str, default="heun", choices=["heun", "euler"])
-    parser.add_argument("--morpheus-scale", type=float, default=None, help="0 disables Morpheus guidance.")
+    parser.add_argument("--num-flow-steps", type=int, default=None,
+                        help="multistep: network evaluations (default 13). heun, euler: uniform steps (default: the checkpoint value).")
+    parser.add_argument("--sampler", type=str, default="multistep", choices=["multistep", "heun", "euler"],
+                        help="multistep = DPM-Solver++ 2M on a log-SNR time grid.")
+    parser.add_argument("--morpheus-scale", type=float, default=None,
+                        help="Morpheus guidance; 0 disables it. Default: off with multistep, the checkpoint value otherwise.")
     parser.add_argument("--save-size", type=int, nargs=3, default=None, metavar=("D", "H", "W"),
                         help="Center-crop saved volumes to this size (default: full model output).")
     parser.add_argument("--seed", type=int, default=42)
@@ -121,7 +124,7 @@ def main():
         raise SystemExit(f"Checkpoint is missing required metadata key: {exc}")
 
     model = build_model(cfg, condition_config, condition_ranges, categorical_maps,
-                        null_conditions, num_flow_steps=args.num_flow_steps).to(device)
+                        null_conditions).to(device)
     load_model_weights(model, checkpoint)
     model.eval()
 
@@ -134,6 +137,7 @@ def main():
         output_dir=output_dir, save_size=save_size, model_output_size=cfg.data.image_size,
         cfg_scale=args.cfg_scale, sampler=args.sampler, morpheus_scale=args.morpheus_scale,
         cfg_rescale=args.cfg_rescale, group_by_condition=group, autocast_dtype=autocast_dtype,
+        num_steps=args.num_flow_steps,
     )
     logger.info("Generation finished.")
 
