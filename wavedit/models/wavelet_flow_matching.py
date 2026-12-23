@@ -28,7 +28,7 @@ import wandb
 from ..utils import get_logger
 from ..wavelets import dwt_3d, idwt_3d
 from .backbone import DiT3DBackbone
-from .sampling import integrate_ode
+from .sampling import DEFAULT_MULTISTEP_EVALS, integrate_ode
 from .uncertainty import StateAwareUncertaintyScheduler
 
 try:
@@ -222,14 +222,21 @@ class WaveletFlowMatching(nn.Module):
         num_samples: int,
         raw_conditions: dict,
         cfg_scale: float = 1.0,
-        sampler: str = "heun",
+        sampler: str = "multistep",
         morpheus_scale: float | None = None,
         cfg_rescale: float = 0.7,
         autocast_dtype: "torch.dtype | None" = None,
+        num_steps: int | None = None,
     ) -> torch.Tensor:
+        """``num_steps``: evaluations of "multistep" (default 13) or uniform steps of "heun" and "euler" (default: the
+        model's ``num_flow_steps_sampling``). ``morpheus_scale`` None: guidance off with "multistep", which was only
+        validated without it, and the model's value with the other samplers."""
         self.backbone.eval()
         device = next(self.backbone.parameters()).device
-        guidance_scale = morpheus_scale if morpheus_scale is not None else self.morpheus_scale
+        multistep = sampler.lower() == "multistep"
+        if num_steps is None:
+            num_steps = DEFAULT_MULTISTEP_EVALS if multistep else self.num_flow_steps_sampling
+        guidance_scale = morpheus_scale if morpheus_scale is not None else (0.0 if multistep else self.morpheus_scale)
 
         # Match the training precision (default bf16) so inference does not silently
         # fall back to autocast's fp16 default, which under/overflows on the
@@ -272,6 +279,6 @@ class WaveletFlowMatching(nn.Module):
 
             return v - dynamic_scale * u_grad
 
-        z_final = integrate_ode(velocity_fn, z0, self.num_flow_steps_sampling, sampler)
+        z_final = integrate_ode(velocity_fn, z0, num_steps, sampler)
         image = idwt_3d(*self._split_wavelet_coeffs(z_final))
         return torch.clamp(image, -1.0, 1.0)

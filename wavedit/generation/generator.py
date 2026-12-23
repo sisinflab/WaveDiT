@@ -74,12 +74,13 @@ def generate_samples(
     save_size: tuple[int, int, int],
     model_output_size: tuple[int, int, int],
     cfg_scale: float = 1.0,
-    sampler: str = "heun",
+    sampler: str = "multistep",
     morpheus_scale: float | None = None,
     cfg_rescale: float = 0.7,
     group_by_condition: bool = True,
     filename_prefix: str = "WaveDiT",
     autocast_dtype: "torch.dtype | None" = None,
+    num_steps: int | None = None,
 ) -> None:
     """Generate ``num_samples_per_condition`` volumes for each raw-condition dict.
 
@@ -114,6 +115,7 @@ def generate_samples(
                 morpheus_scale=morpheus_scale,
                 cfg_rescale=cfg_rescale,
                 autocast_dtype=amp_dtype,
+                num_steps=num_steps,
             )
 
         if crop_bounds is not None:

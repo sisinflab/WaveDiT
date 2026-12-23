@@ -40,7 +40,7 @@ train:
   resume_from: null
 
 sampling:
-  sampler: heun
+  sampler: multistep                 # multistep (13 evaluations) | heun | euler
   cfg_rescale: 0.7
 
 logging:

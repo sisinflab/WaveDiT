@@ -108,7 +108,7 @@ def run_post_training_generation(model, cfg: Config, run_dir: Path):
         model, conditions=conditions, num_samples_per_condition=gen.num_samples,
         output_dir=run_dir / "post_train_samples", save_size=gen.save_size,
         model_output_size=cfg.data.image_size, cfg_scale=gen.cfg_scale,
-        sampler=cfg.sampling.sampler, morpheus_scale=cfg.model.morpheus_scale,
+        sampler=cfg.sampling.sampler, morpheus_scale=None,
         cfg_rescale=cfg.sampling.cfg_rescale,
         autocast_dtype=_AUTOCAST_DTYPES.get(cfg.precision, torch.bfloat16),
     )

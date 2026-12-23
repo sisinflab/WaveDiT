@@ -11,8 +11,8 @@ OUTPUT_DIR="${2:-generated_samples}"
 
 # --- Edit these as needed ---
 CFG_SCALE=1.0
-NUM_FLOW_STEPS=10
-SAMPLER=heun
+NUM_FLOW_STEPS=13                   # network evaluations with multistep; uniform steps with heun | euler
+SAMPLER=multistep                   # multistep | heun | euler
 SAVE_SIZE=(182 218 182)            # final crop (D H W); matches typical raw MRI size
 CONDITIONS=("age=25.0" "age=45.0" "age=65.0" "age=85.0")
 NUM_SAMPLES=5                       # per condition set

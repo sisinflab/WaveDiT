@@ -22,7 +22,7 @@ logger = get_logger(__name__)
 
 FLOW_FORMULATIONS = ("rectified", "cfm", "ot_fm")
 PRECISIONS = ("fp32", "fp16", "bf16")
-SAMPLERS = ("heun", "euler")
+SAMPLERS = ("multistep", "heun", "euler")
 
 
 @dataclass
@@ -87,7 +87,7 @@ class TrainConfig:
 
 @dataclass
 class SamplingConfig:
-    sampler: str = "heun"
+    sampler: str = "multistep"  # DPM-Solver++ 2M, 13 evaluations; heun and euler use train.num_flow_steps_sampling
     cfg_rescale: float = 0.7
 
     def __post_init__(self):
